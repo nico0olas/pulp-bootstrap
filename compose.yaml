@@ -1,0 +1,153 @@
+services:
+  postgres:
+    image: "${POSTGRES_IMAGE}"
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
+    volumes:
+      - "${PULP_POSTGRES_DIR}:/var/lib/postgresql/data"
+      - "./config/postgres/passwd:/etc/passwd:ro"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: "${REDIS_IMAGE}"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - "${PULP_REDIS_DIR}:/data"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  migration_service:
+    image: "${PULP_IMAGE}"
+    command: ["pulpcore-manager", "migrate", "--noinput"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - "./config/settings.py:/etc/pulp/settings.py:ro"
+      - "${PULP_CERTS_DIR}:/etc/pulp/certs:ro"
+      - "${PULP_STORAGE_DIR}:/var/lib/pulp"
+
+  set_init_password_service:
+    image: "${PULP_IMAGE}"
+    command: ["set_init_password.sh"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migration_service:
+        condition: service_completed_successfully
+    environment:
+      PULP_DEFAULT_ADMIN_PASSWORD: "${PULP_DEFAULT_ADMIN_PASSWORD}"
+    volumes:
+      - "./config/settings.py:/etc/pulp/settings.py:ro"
+      - "${PULP_CERTS_DIR}:/etc/pulp/certs:ro"
+      - "${PULP_STORAGE_DIR}:/var/lib/pulp"
+
+  pulp_api:
+    image: "${PULP_IMAGE}"
+    command: ["pulp-api"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migration_service:
+        condition: service_completed_successfully
+      set_init_password_service:
+        condition: service_completed_successfully
+    user: pulp
+    hostname: pulp-api
+    volumes:
+      - "./config/settings.py:/etc/pulp/settings.py:ro"
+      - "${PULP_CERTS_DIR}:/etc/pulp/certs:ro"
+      - "${PULP_STORAGE_DIR}:/var/lib/pulp"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "readyz.py", "/pulp/api/v3/status/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  pulp_content:
+    image: "${PULP_IMAGE}"
+    command: ["pulp-content"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migration_service:
+        condition: service_completed_successfully
+    user: pulp
+    hostname: pulp-content
+    volumes:
+      - "./config/settings.py:/etc/pulp/settings.py:ro"
+      - "${PULP_CERTS_DIR}:/etc/pulp/certs:ro"
+      - "${PULP_STORAGE_DIR}:/var/lib/pulp"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "readyz.py", "/pulp/content/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  pulp_worker:
+    image: "${PULP_IMAGE}"
+    command: ["pulp-worker"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migration_service:
+        condition: service_completed_successfully
+    user: pulp
+    volumes:
+      - "./config/settings.py:/etc/pulp/settings.py:ro"
+      - "${PULP_CERTS_DIR}:/etc/pulp/certs:ro"
+      - "${PULP_STORAGE_DIR}:/var/lib/pulp"
+    restart: unless-stopped
+
+  pulp_web:
+    image: "${PULP_WEB_IMAGE}"
+    command: ["/usr/bin/nginx.sh"]
+    depends_on:
+      pulp_api:
+        condition: service_healthy
+      pulp_content:
+        condition: service_healthy
+    hostname: pulp
+    user: root
+    ports:
+      - "${PULP_HTTP_PORT}:8080"
+      - "${PULP_HTTPS_PORT}:8443"
+    volumes:
+      - "./config/nginx/nginx.sh:/usr/bin/nginx.sh:ro"
+      - "./config/nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro"
+      - "${PULP_CERTS_DIR}:/etc/pulp/certs:ro"
+    restart: unless-stopped
+
+# Test macos
+volumes:
+  pulp_postgres_data:
+  pulp_redis_data:
+  pulp_storage_data:

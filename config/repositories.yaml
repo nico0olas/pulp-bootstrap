@@ -1,0 +1,135 @@
+repositories:
+  deb:
+    - name: deb-debian-12-bookworm-amd64
+      base_path: apt/debian/12/bookworm
+      remote:
+        url: http://deb.debian.org/debian/
+        distribution: bookworm
+        architecture: amd64
+        components:
+          - main
+          - contrib
+          - non-free
+          - non-free-firmware
+
+    - name: deb-debian-12-bookworm-updates-amd64
+      base_path: apt/debian/12/bookworm-updates
+      remote:
+        url: http://deb.debian.org/debian/
+        distribution: bookworm-updates
+        architecture: amd64
+        components:
+          - main
+          - contrib
+          - non-free
+          - non-free-firmware
+
+    - name: deb-debian-12-bookworm-security-amd64
+      base_path: apt/debian/12/bookworm-security
+      remote:
+        url: http://security.debian.org/debian-security/
+        distribution: bookworm-security
+        architecture: amd64
+        components:
+          - main
+          - contrib
+          - non-free
+          - non-free-firmware
+
+    # - name: deb-ubuntu-22.04-jammy-amd64
+    #   base_path: apt/ubuntu/22.04/jammy
+    #   remote:
+    #     url: http://archive.ubuntu.com/ubuntu/
+    #     distribution: jammy
+    #     architecture: amd64
+    #     components:
+    #       - main
+    #       - restricted
+    #       - universe
+    #       - multiverse
+
+    # - name: deb-ubuntu-22.04-jammy-updates-amd64
+    #   base_path: apt/ubuntu/22.04/jammy-updates
+    #   remote:
+    #     url: http://archive.ubuntu.com/ubuntu/
+    #     distribution: jammy-updates
+    #     architecture: amd64
+    #     components:
+    #       - main
+    #       - restricted
+    #       - universe
+    #       - multiverse
+
+    # - name: deb-ubuntu-22.04-jammy-security-amd64
+    #   base_path: apt/ubuntu/22.04/jammy-security
+    #   remote:
+    #     url: http://security.ubuntu.com/ubuntu/
+    #     distribution: jammy-security
+    #     architecture: amd64
+    #     components:
+    #       - main
+    #       - restricted
+    #       - universe
+    #       - multiverse
+
+    # - name: deb-ubuntu-24.04-noble-amd64
+    #   base_path: apt/ubuntu/24.04/noble
+    #   remote:
+    #     url: http://archive.ubuntu.com/ubuntu/
+    #     distribution: noble
+    #     architecture: amd64
+    #     components:
+    #       - main
+    #       - restricted
+    #       - universe
+    #       - multiverse
+
+    # - name: deb-ubuntu-24.04-noble-updates-amd64
+    #   base_path: apt/ubuntu/24.04/noble-updates
+    #   remote:
+    #     url: http://archive.ubuntu.com/ubuntu/
+    #     distribution: noble-updates
+    #     architecture: amd64
+    #     components:
+    #       - main
+    #       - restricted
+    #       - universe
+    #       - multiverse
+
+    # - name: deb-ubuntu-24.04-noble-security-amd64
+    #   base_path: apt/ubuntu/24.04/noble-security
+    #   remote:
+    #     url: http://security.ubuntu.com/ubuntu/
+    #     distribution: noble-security
+    #     architecture: amd64
+    #     components:
+    #       - main
+    #       - restricted
+    #       - universe
+    #       - multiverse
+
+  rpm:
+    - name: rpm-rocky-9-baseos-x86_64
+      base_path: rpm/rocky/9/BaseOS
+      remote:
+        url: https://download.rockylinux.org/pub/rocky/9/BaseOS/x86_64/os/
+        sync_policy: mirror_content_only
+
+    - name: rpm-rocky-9-appstream-x86_64
+      base_path: rpm/rocky/9/AppStream
+      remote:
+        url: https://download.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/
+        sync_policy: mirror_content_only
+
+    - name: rpm-rocky-9-extras-x86_64
+      base_path: rpm/rocky/9/extras
+      remote:
+        url: https://download.rockylinux.org/pub/rocky/9/extras/x86_64/os/
+        sync_policy: mirror_content_only
+
+    - name: rpm-rocky-9-crb-x86_64
+      base_path: rpm/rocky/9/CRB
+      remote:
+        url: https://download.rockylinux.org/pub/rocky/9/CRB/x86_64/os/
+        sync_policy: mirror_content_only
+

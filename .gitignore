@@ -1,0 +1,15 @@
+.env
+.venv/
+.pulp/
+*.log
+*.tmp
+backups/
+
+# Local runtime data and test volumes.
+srv/
+pulp_*_data/
+
+# OS/editor noise.
+.DS_Store
+__pycache__/
+.pytest_cache/

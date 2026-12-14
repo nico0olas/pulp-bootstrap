@@ -58,18 +58,36 @@ if (( ${#missing_vars[@]} > 0 )); then
   exit 1
 fi
 
-for dir in \
-  "${PULP_DATA_ROOT}" \
-  "${PULP_STORAGE_DIR}" \
-  "${PULP_POSTGRES_DIR}" \
-  "${PULP_REDIS_DIR}" \
-  "${PULP_CERTS_DIR}"; do
-  sudo mkdir -p "${dir}"
-done
+prepare_bind_mount() {
+  local source="$1"
+  local owner="$2"
+  local allow_chown_failure="${3:-false}"
 
-sudo chown -R 700:700 "${PULP_STORAGE_DIR}"
-sudo chown -R 26:26 "${PULP_POSTGRES_DIR}"
-sudo chown -R 999:999 "${PULP_REDIS_DIR}" || true
+  # Compose manages named volumes. Only bind mounts need host preparation.
+  case "${source}" in
+    /*|./*|../*|.|..)
+      if [[ "${host_os}" == Darwin ]]; then
+        mkdir -p "${source}"
+        return
+      fi
+      sudo mkdir -p "${source}"
+      sudo chown -R "${owner}" "${source}" || [[ "${allow_chown_failure}" == true ]]
+      ;;
+  esac
+}
+
+host_os="$(uname -s)"
+if [[ "${host_os}" == Darwin ]]; then
+  # Docker Desktop shares files using the macOS account running it.
+  mkdir -p "${PULP_DATA_ROOT}" "${PULP_CERTS_DIR}"
+else
+  sudo mkdir -p "${PULP_DATA_ROOT}" "${PULP_CERTS_DIR}"
+fi
+# The storage bind mount hides the upload directory created in the Pulp image.
+prepare_bind_mount "${PULP_STORAGE_DIR}/tmp" 700:700
+prepare_bind_mount "${PULP_STORAGE_DIR}" 700:700
+prepare_bind_mount "${PULP_POSTGRES_DIR}" 26:26
+prepare_bind_mount "${PULP_REDIS_DIR}" 999:999 true
 
 if [[ ! -f "${PULP_CERTS_DIR}/tls.crt" || ! -f "${PULP_CERTS_DIR}/tls.key" ]]; then
   echo "ERROR: Missing TLS files:"
@@ -81,7 +99,7 @@ if [[ ! -f "${PULP_CERTS_DIR}/tls.crt" || ! -f "${PULP_CERTS_DIR}/tls.key" ]]; t
   cat <<EOF
 mkdir -p "${PULP_CERTS_DIR}"
 
-openssl req -x509 -nodes -newkey rsa:4096 -days 30 \\
+openssl req -x509 -nodes -newkey rsa:4096 -days 3000 \\
   -keyout "${PULP_CERTS_DIR}/tls.key" \\
   -out "${PULP_CERTS_DIR}/tls.crt" \\
   -subj "/CN=${PULP_FQDN}" \\

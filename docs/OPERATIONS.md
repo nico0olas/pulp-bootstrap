@@ -287,18 +287,28 @@ La CA interne doit etre installee dans le trust store des clients.
 
 ## Sauvegarde
 
-La sauvegarde Pulp est hors perimetre de ce repository. Elle depend de ta
-strategie infra, du volume reel des repositories et du stockage utilise.
+La procedure d'upgrade ne sauvegarde pas les repositories complets. Ils peuvent
+peser plusieurs centaines de Go ou plusieurs To, et un upgrade applicatif Pulp
+ne doit normalement pas modifier les paquets deja stockes.
 
-A minima, une strategie de production doit traiter ensemble:
+Avant un upgrade, sauvegarder au minimum:
 
 - PostgreSQL;
-- le storage Pulp;
 - `.env`;
+- `compose.yaml`, `config/`, `scripts/`, `docs/`;
 - les certificats et cles sous `PULP_CERTS_DIR`.
 
-Ne pars pas du principe qu'un script generique dans ce repo peut sauvegarder des
-centaines de Go de repositories de facon fiable.
+Pour la procedure detaillee, voir `docs/UPGRADE.md`.
+
+Le storage Pulp peut etre protege par snapshot disque/storage si tu veux une
+securite supplementaire, mais il n'est pas copie par le workflow applicatif.
+
+## Upgrade
+
+Les versions Docker sont figees dans `.env.example`. En production, reporte les
+memes valeurs dans `.env` et evite les tags flottants `stable` ou `latest`.
+
+La procedure simplifiee est documentee dans `docs/UPGRADE.md`.
 
 ## Operations Courantes
 

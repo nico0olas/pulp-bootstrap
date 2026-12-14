@@ -145,9 +145,3 @@ services:
       - "./config/nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro"
       - "${PULP_CERTS_DIR}:/etc/pulp/certs:ro"
     restart: unless-stopped
-
-# Test macos
-volumes:
-  pulp_postgres_data:
-  pulp_redis_data:
-  pulp_storage_data:

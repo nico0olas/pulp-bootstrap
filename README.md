@@ -711,20 +711,10 @@ Revenir au nombre de workers defini dans `.env`:
 scripts/bootstrap.sh
 ```
 
-Mettre a jour les images Docker:
+Upgrader Pulp:
 
-```bash
-docker compose pull
-docker compose down
-scripts/bootstrap.sh
-```
-
-Verifier apres mise a jour:
-
-```bash
-docker compose ps --all
-curl -k https://pulp.internal/pulp/api/v3/status/
-.venv/bin/pulp --config .pulp/cli.toml status
+```text
+Voir docs/UPGRADE.md.
 ```
 
 Nettoyer les anciennes images Docker non utilisees:

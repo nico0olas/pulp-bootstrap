@@ -127,9 +127,9 @@ repositories:
         url: https://download.rockylinux.org/pub/rocky/9/extras/x86_64/os/
         sync_policy: mirror_content_only
 
-    - name: rpm-rocky-9-crb-x86_64
-      base_path: rpm/rocky/9/CRB
-      remote:
-        url: https://download.rockylinux.org/pub/rocky/9/CRB/x86_64/os/
-        sync_policy: mirror_content_only
+    #- name: rpm-rocky-9-crb-x86_64
+    #  base_path: rpm/rocky/9/CRB
+    #  remote:
+    #    url: https://download.rockylinux.org/pub/rocky/9/CRB/x86_64/os/
+    #    sync_policy: mirror_content_only
 
